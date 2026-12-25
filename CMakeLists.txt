@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# test_ArchiveEngine: the arc_fs assert-based tests of archive_engine.
+# The engine lives in a SIBLING repository (src_ArchiveEngine); the documentation in doc_ArchiveEngine.
+# Nothing is nested; override the path with the cache variable below.
+#
+#   cmake -S test_ArchiveEngine -B build -G Ninja && cmake --build build && ctest --test-dir build
+cmake_minimum_required(VERSION 3.22.1)
+project(archive_engine_tests LANGUAGES C CXX)
+
+set(ARC_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_ArchiveEngine" CACHE PATH
+    "Path of the archive_engine repository (src_ArchiveEngine)")
+set(ARC_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_ArchiveEngine" CACHE PATH
+    "Path of the archive_engine documentation repository (doc_ArchiveEngine); informational only")
+
+get_filename_component(ARC_SRC_DIR "${ARC_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
+if(NOT EXISTS "${ARC_SRC_DIR}/core/CMakeLists.txt")
+  message(FATAL_ERROR
+    "test_ArchiveEngine: the engine (src_ArchiveEngine) was not found at '${ARC_SRC_DIR}'.\n"
+    "Clone/place src_ArchiveEngine next to test_ArchiveEngine, or pass -DARC_SRC_DIR=/path/to/src_ArchiveEngine.")
+endif()
+
+# The tests rely on assert(); they #undef NDEBUG themselves, but default to Debug like the original.
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Debug CACHE STRING "" FORCE)
+endif()
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+# Engine modules: the library defaults (util, fs, archive ON; net, tag OFF - they need a curl/TagLib
+# in scope). arc_archive downloads libarchive at configure/build time; pass -DARC_BUILD_ARCHIVE=OFF offline.
+add_subdirectory("${ARC_SRC_DIR}/core" "${CMAKE_CURRENT_BINARY_DIR}/core")
+
+enable_testing()
+# Plain assert() programs, no framework. Target names and executable names as in the original.
+foreach(t paths_test walk_test media_index_test list_test)
+  add_executable(arc_${t} tests/${t}.cc)
+  target_link_libraries(arc_${t} PRIVATE arc_fs)
+  set_target_properties(arc_${t} PROPERTIES OUTPUT_NAME ${t})
+  add_test(NAME arc_${t} COMMAND arc_${t})
+endforeach()
