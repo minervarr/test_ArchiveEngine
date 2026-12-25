@@ -1,22 +1,22 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# test_ArchiveEngine: the arc_fs assert-based tests of archive_engine.
-# The engine lives in a SIBLING repository (src_ArchiveEngine); the documentation in doc_ArchiveEngine.
+# test-archive-engine: the arc_fs assert-based tests of archive_engine.
+# The engine lives in a SIBLING repository (src-archive-engine); the documentation in doc-archive-engine.
 # Nothing is nested; override the path with the cache variable below.
 #
-#   cmake -S test_ArchiveEngine -B build -G Ninja && cmake --build build && ctest --test-dir build
+#   cmake -S test-archive-engine -B build -G Ninja && cmake --build build && ctest --test-dir build
 cmake_minimum_required(VERSION 3.22.1)
 project(archive_engine_tests LANGUAGES C CXX)
 
-set(ARC_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_ArchiveEngine" CACHE PATH
-    "Path of the archive_engine repository (src_ArchiveEngine)")
-set(ARC_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_ArchiveEngine" CACHE PATH
-    "Path of the archive_engine documentation repository (doc_ArchiveEngine); informational only")
+set(ARC_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src-archive-engine" CACHE PATH
+    "Path of the archive_engine repository (src-archive-engine)")
+set(ARC_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc-archive-engine" CACHE PATH
+    "Path of the archive_engine documentation repository (doc-archive-engine); informational only")
 
 get_filename_component(ARC_SRC_DIR "${ARC_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 if(NOT EXISTS "${ARC_SRC_DIR}/core/CMakeLists.txt")
   message(FATAL_ERROR
-    "test_ArchiveEngine: the engine (src_ArchiveEngine) was not found at '${ARC_SRC_DIR}'.\n"
-    "Clone/place src_ArchiveEngine next to test_ArchiveEngine, or pass -DARC_SRC_DIR=/path/to/src_ArchiveEngine.")
+    "test-archive-engine: the engine (src-archive-engine) was not found at '${ARC_SRC_DIR}'.\n"
+    "Clone/place src-archive-engine next to test-archive-engine, or pass -DARC_SRC_DIR=/path/to/src-archive-engine.")
 endif()
 
 # The tests rely on assert(); they #undef NDEBUG themselves, but default to Debug like the original.
