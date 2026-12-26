@@ -138,6 +138,38 @@ def hex (b : ByteArray) : String :=
     let d := "0123456789abcdef".toList
     s.push (d.getD (x.toNat / 16) '0') |>.push (d.getD (x.toNat % 16) '0')) ""
 
+
+/-! ## base64_decode fast path (core/util/src/base64.cc)
+
+  The shipped decoder takes four valid alphabet characters at a byte boundary and writes three bytes at once. `decode4_fast_path`
+  proves that this equals what the original bit-buffer loop emits for the same four digits: from bits = 0, whatever the buffer
+  held, the loop emits exactly the bytes v >> 16, (v >> 8) mod 256 and v mod 256 of v = d0 * 2^18 + d1 * 2^12 + d2 * 2^6 + d3
+  and returns to bits = 0. NOT PROVED: spaces, '=', invalid characters and the tail (they take the original loop unchanged,
+  so no new behaviour arises) and that the C++ equals this model -- tests/md5_base64_test.cc compares the shipped functions
+  with a verbatim copy of the old ones on 400,000 random cases.
+-/
+/-- One step of the original base64_decode loop on a valid digit d (< 64): buffer = buffer*64 + d, bits += 6, and when bits >= 8
+    one byte (buffer >> (bits-8)) & 255 is emitted. State: (buffer, bits), the emitted bytes are returned. -/
+def step (st : Nat × Nat) (d : Nat) : (Nat × Nat) × List Nat :=
+  let buf := st.1 * 64 + d
+  let bits := st.2 + 6
+  if 8 ≤ bits then ((buf, bits - 8), [(buf / 2 ^ (bits - 8)) % 256]) else ((buf, bits), [])
+
+/-- Four digits from a byte boundary (bits = 0), whatever the buffer held before: exactly three bytes, those of the 24-bit value. -/
+theorem decode4_fast_path (buf0 d0 d1 d2 d3 : Nat) (h0 : d0 < 64) (h1 : d1 < 64) (h2 : d2 < 64) (h3 : d3 < 64) :
+    let r1 := step (buf0, 0) d0
+    let r2 := step r1.1 d1
+    let r3 := step r2.1 d2
+    let r4 := step r3.1 d3
+    r1.2 ++ r2.2 ++ r3.2 ++ r4.2 =
+      [(d0 * 2 ^ 18 + d1 * 2 ^ 12 + d2 * 2 ^ 6 + d3) / 2 ^ 16,
+       ((d0 * 2 ^ 18 + d1 * 2 ^ 12 + d2 * 2 ^ 6 + d3) / 2 ^ 8) % 256,
+       (d0 * 2 ^ 18 + d1 * 2 ^ 12 + d2 * 2 ^ 6 + d3) % 256] ∧
+    (r4.1.2 = 0) := by
+  simp only [step]
+  refine ⟨?_, by simp⟩
+  simp
+  omega
 end ArchiveProofs
 
 #print axioms ArchiveProofs.base64_block_roundtrip
@@ -152,3 +184,4 @@ def kIndexTable : List Nat :=
    5,8,11,14,1,4,7,10,13,0,3,6,9,12,15,2,
    0,7,14,5,12,3,10,1,8,15,6,13,4,11,2,9]
 theorem kIndex_eq_g : kIndexTable = (List.range 64).map ArchiveProofs.g := by decide
+#print axioms ArchiveProofs.decode4_fast_path
