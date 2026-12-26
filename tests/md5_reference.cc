@@ -1,5 +1,5 @@
 // md5_reference.cc -- VERBATIM copy of core/util/src/md5.cc as it was BEFORE the step-table optimisation
-// (src-archive-engine, commit before "md5: step table"), with the namespace renamed to arc_ref so it can sit
+// (src_ArchiveEngine, commit before "md5: step table"), with the namespace renamed to arc_ref so it can sit
 // next to the optimised one. It is the oracle of md5_base64_test: any difference in output is a regression.
 #include <array>
 #include <cstdint>

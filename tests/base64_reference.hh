@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Verbatim copy of arc::base64_encode / arc::base64_decode as they were before the table-write / four-character fast paths
-// (src-archive-engine/core/util/src/base64.cc). md5_base64_test compares the shipped functions against it on random input.
+// (src_ArchiveEngine/core/util/src/base64.cc). md5_base64_test compares the shipped functions against it on random input.
 #pragma once
 #include <array>
 #include <cctype>
