@@ -14,6 +14,8 @@
 #include <vector>
 
 #include "arc/base64.hh"
+#include "base64_reference.hh"
+#include <random>
 #include "arc/hash.hh"
 
 namespace arc_ref {
@@ -113,6 +115,26 @@ int main() {
     assert(!arc::base64_decode("Zm9v*").has_value());           // a non-alphabet character is rejected
     assert(arc::base64_decode("Zm9v\nYmFy").value() == "foobar"); // whitespace is skipped
     assert(arc::base64_decode("Zg==Zm9v").value() == "f");       // everything after the first '=' is ignored
+    // The shipped functions against the pre-optimisation reference: 400000 random encodes and decodes (valid text, spaces,
+    // newlines, padding in the middle, invalid bytes), identical results every time.
+    {
+        std::mt19937 rng(3);
+        const char* pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        for (int it = 0; it < 400000; ++it) {
+            std::string in(rng() % 70, '\0');
+            for (auto& c : in) c = static_cast<char>(rng());
+            assert(arc::base64_encode(in) == base64_ref::ref_encode(in));
+            std::string d;
+            const size_t dl = rng() % 90;
+            for (size_t i = 0; i < dl; ++i) {
+                const unsigned r = rng() % 100;
+                d.push_back(r < 80 ? pool[rng() % 64] : r < 85 ? ' ' : r < 89 ? '\n' : r < 93 ? '=' : r < 97 ? static_cast<char>(rng()) : '-');
+            }
+            const auto a = arc::base64_decode(d), b = base64_ref::ref_decode(d);
+            assert(a.has_value() == b.has_value());
+            if (a) assert(*a == *b);
+        }
+    }
     std::puts("md5_base64_test: ok");
     return 0;
 }
