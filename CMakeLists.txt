@@ -40,3 +40,12 @@ foreach(t paths_test walk_test media_index_test list_test)
   set_target_properties(arc_${t} PROPERTIES OUTPUT_NAME ${t})
   add_test(NAME arc_${t} COMMAND arc_${t})
 endforeach()
+
+# arc_util: md5 / base64 against the Lean model (lean/), plus the pre-optimisation md5 as an oracle.
+add_executable(arc_md5_base64_test tests/md5_base64_test.cc tests/md5_reference.cc)
+target_link_libraries(arc_md5_base64_test PRIVATE arc_util)
+add_test(NAME arc_md5_base64_test COMMAND arc_md5_base64_test)
+# not a test: timing of the optimised md5 against the original
+add_executable(arc_md5_bench EXCLUDE_FROM_ALL tests/md5_bench.cc tests/md5_reference.cc)
+target_link_libraries(arc_md5_bench PRIVATE arc_util)
+target_compile_options(arc_md5_bench PRIVATE -O2)

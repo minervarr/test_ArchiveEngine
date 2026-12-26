@@ -1,0 +1,5 @@
+name = "ArchiveProofs"
+defaultTargets = ["ArchiveProofs"]
+
+[[lean_lib]]
+name = "ArchiveProofs"
