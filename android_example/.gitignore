@@ -1,0 +1,16 @@
+# Gradle / NDK build output and generated assets: never versioned
+.gradle/
+build/
+.cxx/
+app/build/
+app/.cxx/
+local.properties
+*.apk
+*.aab
+.idea/
+*.iml
+
+# clangd-ready: compilation database links, cache and workspace config (never versioned)
+compile_commands.json
+.cache/
+.clangd

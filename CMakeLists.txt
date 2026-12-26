@@ -13,7 +13,7 @@ set(ARC_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_ArchiveEngine" CACHE PATH
     "Path of the archive_engine documentation repository (doc_ArchiveEngine); informational only")
 
 get_filename_component(ARC_SRC_DIR "${ARC_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
-if(NOT EXISTS "${ARC_SRC_DIR}/core/CMakeLists.txt")
+if(NOT EXISTS "${ARC_SRC_DIR}/CMakeLists.txt")
   message(FATAL_ERROR
     "test_ArchiveEngine: the engine (src_ArchiveEngine) was not found at '${ARC_SRC_DIR}'.\n"
     "Clone/place src_ArchiveEngine next to test_ArchiveEngine, or pass -DARC_SRC_DIR=/path/to/src_ArchiveEngine.")
@@ -30,7 +30,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 # Engine modules: the library defaults (util, fs, archive ON; net, tag OFF - they need a curl/TagLib
 # in scope). arc_archive downloads libarchive at configure/build time; pass -DARC_BUILD_ARCHIVE=OFF offline.
-add_subdirectory("${ARC_SRC_DIR}/core" "${CMAKE_CURRENT_BINARY_DIR}/core")
+add_subdirectory("${ARC_SRC_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/engine")
 
 enable_testing()
 # Plain assert() programs, no framework. Target names and executable names as in the original.
